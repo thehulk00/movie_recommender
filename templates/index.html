@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MovieRec · Taste Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#2f2a45;--soft:#726d88;--iris:#6757bd;--coral:#ee8d7d;--blush:#fde7e2;--sky:#e3f0fb;--mint:#e0f3ea;--butter:#fff1c9;--line:#ece6f0;--paper:#fff;--shadow:0 20px 50px rgba(103,87,160,.12)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;font-family:'Outfit',sans-serif;color:var(--ink);line-height:1.55;background:linear-gradient(165deg,#fdebe6 0,#fdf9f6 32%,#f3f1fd 68%,#e8f4fb 100%) fixed}
+    h1,h2,h3,.brand,.poster-title{font-family:'Fraunces',serif;line-height:1.18}
+    h2{font-size:1.75rem}h1{font-size:clamp(2.1rem,5vw,3.5rem);letter-spacing:-.02em}
+    a{text-decoration:none}.muted{color:var(--soft)}.small{font-size:.9rem}.hidden{display:none!important}
+    .sr-select{position:absolute!important;width:1px!important;height:1px;opacity:0;pointer-events:none}
+    button{font-family:inherit}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
+    button:disabled{opacity:.45;cursor:not-allowed}
+
+    .navbar{position:sticky;top:12px;z-index:20;padding-inline:16px;margin-top:12px}
+    .nav-inner{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(103,87,160,.1)}
+    .brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:700}
+    .brand-dot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 20%,transparent 22%),conic-gradient(#f5b4a8,#ffe29a,#aee0c9,#b9d6f5,#c6b6f2,#f5b4a8)}
+    .nav-actions,.user-actions,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .badge.user{padding:7px 14px;border-radius:999px;background:var(--butter);font-weight:600;font-size:.9rem}
+    .btn-ghost,.btn-primary{display:inline-block;border-radius:999px;font-weight:600;font-size:.94rem;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+    .btn-ghost{padding:8px 16px;color:var(--ink);background:#fff;border:1px solid var(--line)}
+    .btn-ghost:hover{background:#f1eefc}
+    .btn-primary{padding:13px 24px;color:#fff;border:0;background:var(--iris);box-shadow:0 10px 22px rgba(103,87,189,.28)}
+    .btn-primary:hover:not(:disabled){transform:translateY(-2px)}
+    .count{display:inline-block;min-width:20px;margin-left:6px;border-radius:99px;background:var(--coral);color:#fff;font-size:.75rem;text-align:center}
+    input,select{font:400 .95rem 'Outfit',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;color-scheme:light}
+    input:focus,select:focus{outline:0;border-color:var(--iris);box-shadow:0 0 0 4px rgba(103,87,189,.14)}
+
+    .container{max-width:1180px;margin:auto;padding:40px 24px 70px}
+    .section{margin-top:52px;scroll-margin-top:100px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+    .hero-banner .pill{display:inline-block;padding:6px 15px;border-radius:99px;background:#fff;color:var(--iris);font-weight:600;font-size:.85rem}
+    .hero-banner h1{margin-bottom:6px}
+
+    /* quiz: questions on the left, live ticket on the right */
+    .movie-form{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 32px;align-items:start}
+    .movie-form>div{grid-column:1;background:rgba(255,255,255,.82);border-radius:24px;padding:20px 22px}
+    .movie-form label{display:block;font-family:'Fraunces',serif;font-size:1.12rem;font-weight:600;color:var(--ink);margin-bottom:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:.93rem;cursor:pointer;transition:transform .15s,background .2s}
+    .chip:hover{transform:translateY(-2px)}
+    .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+    .movie-form>aside{grid-column:2;grid-row:1/span 5;position:sticky;top:96px;background:#fff;border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+    .ticket-top{padding:22px 24px;background:linear-gradient(130deg,var(--blush),#eee9fd 55%,var(--sky))}
+    .ticket-top h3{font-size:1.4rem}
+    .ticket dl{padding:8px 24px}
+    .ticket dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+    .ticket dt{color:var(--soft)}.ticket dd{font-weight:600;text-align:right}
+    .ticket-actions{display:grid;gap:10px;padding:16px 24px 24px}
+
+    .tools{margin-bottom:20px}.tools input{flex:1;min-width:200px}
+    .catalog-grid,.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px}
+    .catalog-grid>p,.rec-grid>p,.rec-grid>.empty-shelf{grid-column:1/-1}
+    .empty-shelf{padding:22px;border-radius:20px;text-align:center;color:var(--soft);background:rgba(255,255,255,.7);border:2px dashed #dcd3ee}
+    .movie-card,.rec-card{background:#fff;border-radius:26px;box-shadow:0 12px 32px rgba(103,87,160,.1);transition:transform .25s,box-shadow .25s}
+    .movie-card:hover,.rec-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+    .movie-card{display:flex;flex-direction:column;padding:10px}
+    .poster{position:relative;height:300px;border-radius:130px 130px 18px 18px;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;padding:16px;color:#fff}
+    .poster::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(47,35,75,.75),transparent 55%)}
+    .poster[style*="linear-gradient"]::before{background:linear-gradient(to top,rgba(60,45,100,.6),rgba(255,255,255,.38) 68%)}
+    .poster-year,.poster-imdb{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);font-size:.78rem;font-weight:600}
+    .poster-imdb{top:18px}.poster-year{top:48px}
+    .poster-title{position:relative;font-size:1.35rem;font-weight:700;padding-right:44px;text-shadow:0 2px 10px rgba(30,20,50,.5)}
+    .heart{position:absolute;right:12px;bottom:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--coral);font-size:1.25rem;cursor:pointer}
+    .heart[aria-pressed=true]{background:var(--coral);color:#fff}
+    .movie-body{flex:1;display:flex;flex-direction:column;padding:14px 8px 6px}
+    .movie-genre{color:var(--iris);font-weight:600;font-size:.86rem;margin-bottom:6px}
+    .movie-desc,.rec-card p{font-size:.92rem;color:var(--soft)}
+    .movie-desc{flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .movie-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+    .rec-card{padding:22px}.rec-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+    .rec-card h3{font-size:1.25rem;margin-bottom:4px}
+    .match-pill{padding:3px 11px;border-radius:99px;background:var(--mint);color:#2c7259;font-size:.8rem;font-weight:600}
+    .dna-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:16px 20px;margin-bottom:18px;border-radius:22px;background:linear-gradient(110deg,var(--butter),var(--blush) 40%,#eee9fd 70%,var(--mint))}
+    .dna-chips{display:flex;gap:8px;flex-wrap:wrap}.dna-chip{padding:6px 13px;border-radius:99px;background:#fff;font-size:.85rem;font-weight:600}
+    .stars{display:inline-flex;gap:2px}.star{background:none;border:0;padding:2px;color:#d6cfe2;font-size:1.25rem;line-height:1;cursor:pointer;transition:transform .12s}
+    .star:hover,.star.filled{color:#eea73c;transform:scale(1.12)}.stars.large .star{font-size:1.65rem}
+    .link-btn{background:none;border:0;color:var(--iris);font-weight:600;cursor:pointer}
+
+    .modal-backdrop,.drawer{position:fixed;inset:0;z-index:40;background:rgba(222,213,240,.7);backdrop-filter:blur(8px)}
+    .modal-backdrop{display:flex;align-items:center;justify-content:center;padding:18px}
+    .modal-card{position:relative;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:28px;box-shadow:var(--shadow)}
+    .modal-close{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 10px rgba(50,40,90,.18)}
+    .modal-banner{height:220px}.modal-banner[style*="linear-gradient"]{filter:saturate(.6) brightness(1.3)}
+    .modal-body{padding:24px 28px 28px}.modal-meta{color:var(--iris);font-weight:600;font-size:.88rem;margin-bottom:6px}
+    .hero-director{font-style:italic;color:var(--soft);margin-bottom:10px}.modal-desc{margin-bottom:18px}
+    .modal-rate-box{padding:16px;border-radius:20px;background:#f7f5fd;margin-bottom:16px}
+    .watch-log-box{display:flex;flex-direction:column;gap:12px}.watch-log-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .watch-log-controls{display:flex;flex-wrap:wrap;gap:8px}.watch-log-controls input{flex:1;min-width:180px}
+    .signal-pill{padding:4px 11px;border-radius:99px;background:var(--butter);font-size:.8rem;font-weight:600}
+    .drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);overflow-y:auto;padding:26px;background:#fff;box-shadow:var(--shadow)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .saved{padding:14px 0;border-bottom:1px solid var(--line)}.saved .tools{margin:8px 0 0}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 22px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600}
+    @media(max-width:860px){.movie-form{grid-template-columns:1fr}.movie-form>aside{grid-column:1;grid-row:auto;position:static}}
+    @media(max-width:600px){.navbar{position:static}.nav-inner{border-radius:24px;padding:14px}.container{padding:28px 14px 60px}.movie-form>div{padding:16px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-dot"></span><span>MovieRec</span></div>
+      <div class="nav-actions">
+        <button id="forYouNavBtn" type="button" class="btn-ghost">For You</button>
+        <button id="retakeBtn" type="button" class="btn-ghost">Retake Quiz</button>
+        <button id="savedBtn" type="button" class="btn-ghost">♡ Shortlist<span id="savedCount" class="count">0</span></button>
+        <span class="badge user">{{ username }}</span>
+        <a href="/logout" class="btn-ghost">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Step 1: Questionnaire Wizard -->
+    <section id="quizPanel" class="hero-banner" style="display:block;">
+      <span class="pill">Step 1 of 1 · Tell Us Your Vibe</span>
+      <h1 style="margin-top:10px;">Answer 5 quick questions</h1>
+      <p class="muted">Tell us what you're in the mood for and we'll curate the best movies for you.</p>
+
+      <form id="quizForm" class="movie-form" style="margin-top:18px;">
+        <div>
+          <label class="muted small" for="qMood">1. What mood are you in?</label>
+          <select id="qMood" style="width:100%;margin-top:6px;">
+            <option value="mind_bending">Mind-bending &amp; twists</option>
+            <option value="adrenaline">High-adrenaline action</option>
+            <option value="feel_good">Feel-good comedy &amp; fun</option>
+            <option value="emotional">Emotional &amp; award-worthy</option>
+            <option value="dark_edge">Dark, gritty &amp; suspense</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="muted small" for="qGenre">2. Favorite genre?</label>
+          <select id="qGenre" style="width:100%;margin-top:6px;">
+            <option value="Any">Any Genre</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Action">Action</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Drama">Drama</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Animation">Animation</option>
+            <option value="Horror">Horror</option>
+            <option value="Romance">Romance</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="muted small" for="qLang">3. Preferred language?</label>
+          <select id="qLang" style="width:100%;margin-top:6px;">
+            <option value="Any">Any Language</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Marathi">Marathi</option>
+            <option value="Korean">Korean</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="muted small" for="qEra">4. Release era?</label>
+          <select id="qEra" style="width:100%;margin-top:6px;">
+            <option value="any">Any Era</option>
+            <option value="2020s">2020s (New)</option>
+            <option value="2010s">2010s</option>
+            <option value="classics">Classics (Pre-2010)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="muted small" for="qRating">5. Minimum rating?</label>
+          <select id="qRating" style="width:100%;margin-top:6px;">
+            <option value="6.0">6.0+ (Crowd pleasers)</option>
+            <option value="7.0" selected>7.0+ (Critically acclaimed)</option>
+            <option value="8.0">8.0+ (Masterpieces)</option>
+          </select>
+        </div>
+
+        <aside class="ticket">
+          <div class="ticket-top">
+            <h3>Your movie night</h3>
+            <p class="muted small">Updates as you choose</p>
+          </div>
+          <dl>
+              <div><dt>Mood</dt><dd id="t-qMood"></dd></div>
+              <div><dt>Genre</dt><dd id="t-qGenre"></dd></div>
+              <div><dt>Language</dt><dd id="t-qLang"></dd></div>
+              <div><dt>Era</dt><dd id="t-qEra"></dd></div>
+              <div><dt>Rating</dt><dd id="t-qRating"></dd></div>
+          </dl>
+          <div class="ticket-actions">
+            <button id="quizSubmitBtn" type="submit" class="btn-primary">Show My Movies →</button>
+            <button id="surpriseBtn" type="button" class="btn-ghost">🎲 Surprise Me</button>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <!-- Step 2: Results Wall -->
+    <section id="resultsPanel" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h2>Picked For Your Answers</h2>
+          <span id="sourceBadge" class="muted small"></span>
+        </div>
+        <div class="user-actions">
+          <button id="prevPageBtn" type="button" class="btn-ghost">← Prev</button>
+          <span id="pageLabel" class="muted">Page 1</span>
+          <button id="nextPageBtn" type="button" class="btn-ghost">Next →</button>
+        </div>
+      </div>
+
+      <div class="tools">
+        <input id="searchBox" type="search" placeholder="Search this page by title, genre or language" aria-label="Search results on this page">
+        <select id="sortBy" aria-label="Sort results">
+          <option value="match">Best match</option>
+          <option value="rating">Highest rated</option>
+          <option value="newest">Newest first</option>
+          <option value="title">Title A to Z</option>
+        </select>
+        <button id="tonightBtn" type="button" class="btn-primary">Pick One For Tonight</button>
+      </div>
+      <p id="noMatch" class="empty-shelf hidden" style="margin-bottom:16px;">Nothing on this page matches your search.</p>
+
+      <div id="matchBanner" class="empty-shelf hidden" style="margin-bottom:16px;"></div>
+      <div id="resultsGrid" class="catalog-grid"></div>
+    </section>
+
+    <!-- Taste DNA & For You Shelf -->
+    <section id="forYouSection" class="section">
+      <div class="section-head">
+        <div>
+          <h2>For You · Taste DNA</h2>
+          <span id="dnaSummary" class="muted small">Rate a movie 4★ or 5★ to unlock personalized picks.</span>
+        </div>
+        <button id="refreshForYouBtn" type="button" class="btn-ghost">Refresh Picks</button>
+      </div>
+      <div id="dnaBar" class="dna-bar">
+        <div id="dnaChips" class="dna-chips">
+          <span class="dna-chip">DNA: Calibrating</span>
+        </div>
+        <span class="muted small">Updates automatically with your ratings</span>
+      </div>
+      <div id="forYouGrid" class="rec-grid"></div>
+    </section>
+
+    <!-- Similar Movies Drawer -->
+    <section id="similarSection" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h2>Similar Titles</h2>
+          <span id="similarSubtitle" class="muted small"></span>
+        </div>
+      </div>
+      <div id="similarGrid" class="rec-grid"></div>
+    </section>
+  </main>
+
+  <!-- Movie Details & Watch-Log Modal -->
+  <div id="movieModal" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button class="modal-close" type="button" onclick="forceCloseModal()" aria-label="Close">✕</button>
+      <div id="modalPoster" class="modal-banner"></div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <h2 id="modalTitle"></h2>
+        <p class="hero-director" id="modalDirector"></p>
+        <p id="modalOverview" class="modal-desc"></p>
+
+        <div id="modalRateRow" class="modal-rate-box hidden">
+          <div class="watch-log-box">
+            <div class="watch-log-top">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span>Your rating:</span>
+                <div id="modalStars" class="stars large"></div>
+              </div>
+              <span id="signalBadge" class="signal-pill">Select 1–5★</span>
+            </div>
+
+            <div class="watch-log-controls">
+              <select id="watchStatus" aria-label="Watch status">
+                <option value="watched">Watched</option>
+                <option value="watchlist">Watchlist</option>
+                <option value="rewatch">Want to Rewatch</option>
+              </select>
+              <input id="watchNote" type="text" placeholder="One-line reaction (optional)..." />
+              <button id="saveLogBtn" type="button" class="btn-primary">Save Log</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="modalSimilarBtn" type="button" class="btn-primary hidden">Show Similar Movies</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="savedDrawer" class="drawer hidden">
+    <aside class="drawer-panel" aria-label="Shortlist">
+      <div class="drawer-head">
+        <h2>Shortlist</h2>
+        <button id="savedClose" type="button" class="btn-ghost">Close</button>
+      </div>
+      <button id="copyBtn" type="button" class="btn-ghost">Copy List</button>
+      <div id="savedList"></div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden">Saved</div>
+
+  <script>
+    const quizPanel = document.getElementById("quizPanel");
+    const resultsPanel = document.getElementById("resultsPanel");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const sourceBadge = document.getElementById("sourceBadge");
+    const matchBanner = document.getElementById("matchBanner");
+    const pageLabel = document.getElementById("pageLabel");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const quizSubmitBtn = document.getElementById("quizSubmitBtn");
+    const forYouSection = document.getElementById("forYouSection");
+    const forYouGrid = document.getElementById("forYouGrid");
+    const dnaSummary = document.getElementById("dnaSummary");
+    const dnaChips = document.getElementById("dnaChips");
+    const similarSection = document.getElementById("similarSection");
+    const similarSubtitle = document.getElementById("similarSubtitle");
+    const similarGrid = document.getElementById("similarGrid");
+    const movieModal = document.getElementById("movieModal");
+    const signalBadge = document.getElementById("signalBadge");
+    const watchStatusEl = document.getElementById("watchStatus");
+    const watchNoteEl = document.getElementById("watchNote");
+    const saveLogBtn = document.getElementById("saveLogBtn");
+    const toast = document.getElementById("toast");
+
+    let currentPage = 1;
+    let totalPages = 1;
+    let currentMovies = [];
+    let modalMovie = null;
+    let pendingRating = 0;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function safePosterUrl(url) {
+      if (!url) return "";
+      try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch {}
+      return "";
+    }
+
+    function getAccent(genre) {
+      const g = (genre || "").toLowerCase();
+      if (g.includes("sci-fi")) return "linear-gradient(135deg, #0284c7, #4f46e5)";
+      if (g.includes("action")) return "linear-gradient(135deg, #ea580c, #dc2626)";
+      if (g.includes("animation")) return "linear-gradient(135deg, #ec4899, #8b5cf6)";
+      if (g.includes("comedy")) return "linear-gradient(135deg, #eab308, #f97316)";
+      if (g.includes("thriller") || g.includes("mystery") || g.includes("horror")) return "linear-gradient(135deg, #7c3aed, #be185d)";
+      return "linear-gradient(135deg, #0d9488, #2563eb)";
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function getSignalLabel(rating) {
+      const r = Number(rating || 0);
+      if (r >= 5) return "5★ · Strong For-You boost";
+      if (r === 4) return "4★ · Positive taste signal";
+      if (r === 3) return "3★ · Neutral log";
+      if (r > 0) return `${r}★ · Low-affinity signal`;
+      return "Select 1–5★";
+    }
+
+    function getQuizPayload() {
+      return {
+        mood: document.getElementById("qMood").value,
+        genre: document.getElementById("qGenre").value,
+        language: document.getElementById("qLang").value,
+        era: document.getElementById("qEra").value,
+        min_rating: Number(document.getElementById("qRating").value),
+      };
+    }
+
+    function renderResults(movies) {
+      currentMovies = Array.isArray(movies) ? movies : [];
+      if (!currentMovies.length) {
+        resultsGrid.innerHTML = `<p class="muted">No movies matched those answers. Try lowering the minimum rating or setting language/genre to Any.</p>`;
+        return;
+      }
+
+      resultsGrid.innerHTML = currentMovies.map((m, idx) => {
+        const poster = safePosterUrl(m.poster_url);
+        const posterStyle = poster
+          ? `background-image:url('${escapeHtml(poster)}');background-size:cover;background-position:center;`
+          : `background:${getAccent(m.genre)};`;
+        const movieId = Number(m.id);
+        const canRate = Number.isInteger(movieId) && movieId > 0;
+        const myRating = Number(m.my_rating || 0);
+
+        return `
+          <article class="movie-card">
+            <div class="poster" style="${posterStyle}" onclick="openModalByIndex(${idx})">
+              <span class="poster-year">${escapeHtml(m.year || "—")} · ${escapeHtml(m.language || "")}</span>
+              <span class="poster-imdb">★ ${escapeHtml(m.imdb_rating ?? "—")}</span>
+              <div class="poster-title">${escapeHtml(m.title)}</div>
+            </div>
+            <div class="movie-body">
+              <div class="movie-genre">${escapeHtml(m.genre || "")}</div>
+              <p class="movie-desc">${escapeHtml(m.overview || "")}</p>
+              <div class="movie-footer">
+                ${canRate ? `
+                  <div class="stars" aria-label="Rate ${escapeHtml(m.title)}">
+                    ${[1, 2, 3, 4, 5].map(n => `
+                      <button
+                        type="button"
+                        class="star ${myRating >= n ? "filled" : ""}"
+                        onclick="rateMovie(${movieId}, ${n})"
+                        title="Rate ${n}/5"
+                      >★</button>
+                    `).join("")}
+                  </div>
+                  <button type="button" class="link-btn" onclick="loadSimilar(${movieId}, currentMovies[${idx}].title)">Similar →</button>
+                ` : `<span class="muted small">Preview only</span>`}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateTasteDna(movies) {
+      const liked = (movies || []).filter(m => Number(m.my_rating) >= 4);
+      if (!liked.length) {
+        dnaSummary.textContent = "Rate a movie 4★ or 5★ to unlock personalized picks.";
+        dnaChips.innerHTML = `<span class="dna-chip">DNA: Calibrating</span>`;
+        return;
+      }
+
+      const genres = {};
+      const langs = {};
+      for (const m of liked) {
+        (m.genre || "").split(/\s+/).filter(Boolean).forEach(g => {
+          genres[g] = (genres[g] || 0) + 1;
+        });
+        if (m.language) langs[m.language] = (langs[m.language] || 0) + 1;
+      }
+
+      const topGenres = Object.entries(genres).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      const topLang = Object.entries(langs).sort((a, b) => b[1] - a[1])[0]?.[0] || "Any";
+
+      dnaSummary.textContent = `${liked.length} liked titles shaping your recommendations.`;
+      dnaChips.innerHTML = [
+        `<span class="dna-chip">${escapeHtml(liked.length)} Liked</span>`,
+        ...topGenres.map(([g]) => `<span class="dna-chip">Vibe: ${escapeHtml(g)}</span>`),
+        `<span class="dna-chip">Lang: ${escapeHtml(topLang)}</span>`,
+      ].join("");
+    }
+
+    function renderForYouCards(recs) {
+      if (!recs || !recs.length) {
+        forYouGrid.innerHTML = `<div class="empty-shelf">Give a 4★ or 5★ rating on any card to generate your For You shelf.</div>`;
+        return;
+      }
+      forYouGrid.innerHTML = recs.map(m => `
+        <article class="rec-card">
+          <div class="rec-top">
+            <span class="match-pill">${escapeHtml(m.similarity_pct)}% match</span>
+            <span class="muted small">${escapeHtml(m.year)} · ${escapeHtml(m.language)}</span>
+          </div>
+          <h3>${escapeHtml(m.title)}</h3>
+          <div class="movie-genre">${escapeHtml(m.genre)} · IMDb ${escapeHtml(m.imdb_rating)}</div>
+          <p>${escapeHtml(m.overview)}</p>
+        </article>
+      `).join("");
+    }
+
+    async function loadForYou() {
+      forYouSection.classList.remove("hidden");
+      try {
+        const [moviesRes, recRes] = await Promise.all([
+          fetch("/api/movies"),
+          fetch("/api/for-you"),
+        ]);
+        if (moviesRes.ok) {
+          const moviesData = await moviesRes.json();
+          updateTasteDna(moviesData.movies);
+        }
+        if (recRes.ok) {
+          const recData = await recRes.json();
+          renderForYouCards(recData.recommendations || []);
+        }
+      } catch {}
+    }
+
+    async function runQuiz(page = 1) {
+      currentPage = Math.max(1, page);
+      quizSubmitBtn.disabled = true;
+      prevPageBtn.disabled = true;
+      nextPageBtn.disabled = true;
+
+      quizPanel.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+      similarSection.classList.add("hidden");
+      matchBanner.classList.add("hidden");
+      resultsGrid.innerHTML = `<p class="muted">Finding movies for your answers...</p>`;
+
+      try {
+        const res = await fetch("/api/quiz/recommendations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...getQuizPayload(), page: currentPage }),
+        });
+
+        if (res.redirected) {
+          window.location.href = res.url;
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+
+        totalPages = Math.max(1, Number(data.total_pages) || 1);
+        pageLabel.textContent = `Page ${currentPage} of ${totalPages}`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages;
+
+        sourceBadge.textContent = data.exact_match === false
+          ? "Showing closest matches based on your preferences"
+          : "Personalized picks matching your vibe";
+
+        if (data.note) {
+          matchBanner.textContent = data.note
+            .replace(/\s*-?\s*showing closest/i, " · Showing closest")
+            .replace(/\bin (local )?sqlite\b/gi, "in our library")
+            .replace(/\bsqlite\b/gi, "our library");
+          matchBanner.classList.remove("hidden");
+        } else {
+          matchBanner.classList.add("hidden");
+        }
+
+        renderResults(data.movies);
+      } catch (err) {
+        sourceBadge.textContent = "Could not load recommendations";
+        matchBanner.textContent = err.message || "Network error while fetching recommendations.";
+        matchBanner.classList.remove("hidden");
+        resultsGrid.innerHTML = `<button type="button" class="btn-ghost" onclick="showQuiz()">Back to Quiz</button>`;
+      } finally {
+        quizSubmitBtn.disabled = false;
+      }
+    }
+
+    function showQuiz() {
+      resultsPanel.classList.add("hidden");
+      similarSection.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+    }
+
+    function openModalByIndex(idx) {
+      const m = currentMovies[idx];
+      if (!m) return;
+      modalMovie = m;
+      pendingRating = Number(m.my_rating || 0);
+
+      const poster = safePosterUrl(m.poster_url);
+      const modalPoster = document.getElementById("modalPoster");
+      modalPoster.style = poster
+        ? `background-image:url('${escapeHtml(poster)}');background-size:cover;background-position:center;`
+        : `background:${getAccent(m.genre)};`;
+
+      document.getElementById("modalMeta").textContent =
+        `${m.year || "—"} · ${m.language || ""} · ${m.genre || ""} · IMDb ${m.imdb_rating ?? "—"}`;
+      document.getElementById("modalTitle").textContent = m.title || "";
+      document.getElementById("modalDirector").textContent =
+        m.director ? `Directed by ${m.director}` : "";
+      document.getElementById("modalOverview").textContent = m.overview || "";
+
+      watchStatusEl.value = m.watch_status || "watched";
+      watchNoteEl.value = m.watch_note || "";
+
+      const rateRow = document.getElementById("modalRateRow");
+      const similarBtn = document.getElementById("modalSimilarBtn");
+      const movieId = Number(m.id);
+      if (Number.isInteger(movieId) && movieId > 0) {
+        rateRow.classList.remove("hidden");
+        similarBtn.classList.remove("hidden");
+        renderModalStars(m);
+      } else {
+        rateRow.classList.add("hidden");
+        similarBtn.classList.add("hidden");
+      }
+
+      movieModal.classList.remove("hidden");
+    }
+
+    function renderModalStars(m) {
+      const movieId = Number(m.id);
+      const current = pendingRating || Number(m.my_rating || 0);
+      signalBadge.textContent = getSignalLabel(current);
+
+      document.getElementById("modalStars").innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button
+          type="button"
+          class="star ${current >= n ? "filled" : ""}"
+          onclick="selectModalStar(${movieId}, ${n})"
+          title="Select ${n}/5"
+        >★</button>
+      `).join("");
+    }
+
+    function selectModalStar(movieId, rating) {
+      pendingRating = Number(rating);
+      if (modalMovie && Number(modalMovie.id) === Number(movieId)) {
+        renderModalStars(modalMovie);
+      }
+    }
+
+    function closeModal(e) {
+      if (e.target === movieModal) forceCloseModal();
+    }
+    function forceCloseModal() {
+      movieModal.classList.add("hidden");
+      modalMovie = null;
+      pendingRating = 0;
+    }
+
+    async function submitRatingPayload(movieId, rating, watchStatus = "watched", watchNote = "") {
+      const numericId = Number(movieId);
+      if (!Number.isInteger(numericId) || numericId <= 0) {
+        showToast("This movie cannot be rated");
+        return false;
+      }
+
+      const res = await fetch("/api/ratings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          movie_id: numericId,
+          rating: Number(rating),
+          watch_status: watchStatus,
+          watch_note: watchNote,
+        }),
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {}
+
+      if (!res.ok) {
+        console.error("Rating failed:", res.status, data);
+        showToast(data.error || `Rating failed (${res.status})`);
+        return false;
+      }
+
+      currentMovies = currentMovies.map(m =>
+        Number(m.id) === numericId
+          ? { ...m, my_rating: Number(rating), watch_status: watchStatus, watch_note: watchNote }
+          : m
+      );
+      renderResults(currentMovies);
+
+      if (modalMovie && Number(modalMovie.id) === numericId) {
+        modalMovie = {
+          ...modalMovie,
+          my_rating: Number(rating),
+          watch_status: watchStatus,
+          watch_note: watchNote,
+        };
+        pendingRating = Number(rating);
+        renderModalStars(modalMovie);
+      }
+
+      if (data.movies) updateTasteDna(data.movies);
+      if (data.for_you) renderForYouCards(data.for_you);
+      if (!data.movies && !data.for_you) loadForYou();
+      return true;
+    }
+
+    async function rateMovie(movieId, rating) {
+      const ok = await submitRatingPayload(movieId, rating, "watched", "");
+      if (ok) showToast(`Saved ${rating}★ rating`);
+    }
+
+    saveLogBtn.addEventListener("click", async () => {
+      if (!modalMovie) return;
+      const movieId = Number(modalMovie.id);
+      const rating = Number(pendingRating || modalMovie.my_rating || 4);
+      const watchStatus = watchStatusEl.value;
+      const watchNote = watchNoteEl.value.trim();
+
+      saveLogBtn.disabled = true;
+      try {
+        const ok = await submitRatingPayload(movieId, rating, watchStatus, watchNote);
+        if (ok) showToast(`Logged ${rating}★ · ${watchStatus}`);
+      } finally {
+        saveLogBtn.disabled = false;
+      }
+    });
+
+    async function loadSimilar(movieId, title) {
+      similarSection.classList.remove("hidden");
+      similarSubtitle.textContent = `Because you picked ${title}`;
+      similarGrid.innerHTML = `<p class="muted">Finding similar movies...</p>`;
+
+      const res = await fetch(`/api/recommendations/${movieId}`);
+      const data = await res.json();
+      const recs = data.recommendations || [];
+
+      if (!recs.length) {
+        similarGrid.innerHTML = `<div class="empty-shelf">No similar titles found.</div>`;
+        return;
+      }
+
+      similarGrid.innerHTML = recs.map(m => `
+        <article class="rec-card">
+          <div class="rec-top">
+            <span class="match-pill">${escapeHtml(m.similarity_pct)}% match</span>
+            <span class="muted small">${escapeHtml(m.year)} · ${escapeHtml(m.language)}</span>
+          </div>
+          <h3>${escapeHtml(m.title)}</h3>
+          <div class="movie-genre">${escapeHtml(m.genre)} · IMDb ${escapeHtml(m.imdb_rating)}</div>
+          <p>${escapeHtml(m.overview)}</p>
+        </article>
+      `).join("");
+
+      similarSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("quizForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runQuiz(1);
+    });
+    document.getElementById("retakeBtn").addEventListener("click", showQuiz);
+    document.getElementById("forYouNavBtn").addEventListener("click", () => {
+      loadForYou();
+      forYouSection.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("refreshForYouBtn").addEventListener("click", loadForYou);
+    prevPageBtn.addEventListener("click", () => {
+      if (currentPage > 1) runQuiz(currentPage - 1);
+    });
+    nextPageBtn.addEventListener("click", () => {
+      if (currentPage < totalPages) runQuiz(currentPage + 1);
+    });
+    document.getElementById("modalSimilarBtn").addEventListener("click", () => {
+      if (!modalMovie) return;
+      const id = Number(modalMovie.id);
+      if (!Number.isInteger(id) || id <= 0) return;
+      const title = modalMovie.title;
+      forceCloseModal();
+      loadSimilar(id, title);
+    });
+
+    (async () => {
+      loadForYou();
+      try {
+        const res = await fetch("/api/quiz");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.quiz) {
+          document.getElementById("qMood").value = data.quiz.mood || "mind_bending";
+          document.getElementById("qGenre").value = data.quiz.genre || "Any";
+          document.getElementById("qLang").value = data.quiz.language || "Any";
+          document.getElementById("qEra").value = data.quiz.era || "any";
+          document.getElementById("qRating").value = String(data.quiz.min_rating ?? 7.0);
+          runQuiz(1);
+        }
+      } catch {}
+    })();
+  </script>
+
+  <script>
+    // ---------- New features (runs after your code, no new API routes) ----------
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const form = $("quizForm");
+      const selects = ["qMood", "qGenre", "qLang", "qEra", "qRating"].map($);
+
+      // 1. Tap-to-choose chips + live ticket (the hidden selects still hold the values)
+      selects.forEach(sel => {
+        sel.classList.add("sr-select");
+        sel.tabIndex = -1;
+        const box = document.createElement("div");
+        box.className = "chips";
+        [...sel.options].forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = opt.text;
+          b.dataset.value = opt.value;
+          b.addEventListener("click", () => { sel.value = opt.value; syncQuiz(); });
+          box.appendChild(b);
+        });
+        sel.after(box);
+      });
+
+      function syncQuiz() {
+        selects.forEach(sel => {
+          sel.nextElementSibling.querySelectorAll(".chip").forEach(b =>
+            b.setAttribute("aria-pressed", String(b.dataset.value === sel.value)));
+          const out = $("t-" + sel.id);
+          out.textContent = sel.selectedOptions[0]?.text.replace(/ \(.*\)/, "") || "Any";
+        });
+      }
+      new MutationObserver(syncQuiz).observe(quizPanel, { attributes: true });
+
+      // 2. Surprise me
+      $("surpriseBtn").addEventListener("click", () => {
+        const pick = sel => sel.options[Math.floor(Math.random() * sel.options.length)].value;
+        $("qMood").value = pick($("qMood"));
+        $("qGenre").value = pick($("qGenre"));
+        $("qLang").value = "Any";
+        $("qEra").value = "any";
+        $("qRating").value = "7.0";
+        syncQuiz();
+        form.requestSubmit();
+      });
+
+      // 3. Shortlist, saved in this browser for each username
+      const storeKey = "movierec-shortlist:" + document.querySelector(".badge.user").textContent.trim();
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(storeKey)) || []; } catch {}
+      const keyOf = m => String(m.id || `${m.title}-${m.year}`);
+      const isSaved = m => saved.some(s => keyOf(s) === keyOf(m));
+
+      function toggleSaved(m) {
+        const had = isSaved(m);
+        saved = had
+          ? saved.filter(s => keyOf(s) !== keyOf(m))
+          : [...saved, { id: m.id, title: m.title, year: m.year, language: m.language, genre: m.genre }];
+        try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch {}
+        showToast(had ? "Removed from shortlist" : "Added to shortlist");
+        renderSaved();
+        paintHearts();
+      }
+
+      function paintHearts() {
+        resultsGrid.querySelectorAll(".movie-card").forEach((card, i) => {
+          const m = currentMovies[i];
+          const heart = card.querySelector(".heart");
+          if (!m || !heart) return;
+          const on = isSaved(m);
+          heart.textContent = on ? "♥" : "♡";
+          heart.setAttribute("aria-pressed", String(on));
+          heart.setAttribute("aria-label", `${on ? "Remove from" : "Add to"} shortlist: ${m.title}`);
+        });
+      }
+
+      function renderSaved() {
+        $("savedCount").textContent = saved.length;
+        $("savedList").innerHTML = saved.length ? saved.map((m, i) => `
+          <div class="saved">
+            <h3>${escapeHtml(m.title)}</h3>
+            <span class="muted small">${escapeHtml(m.year)} · ${escapeHtml(m.language)} · ${escapeHtml(m.genre)}</span>
+            <div class="tools">
+              ${Number(m.id) > 0 ? `<button type="button" class="btn-ghost" data-similar="${i}">Similar</button>` : ""}
+              <button type="button" class="btn-ghost" data-remove="${i}">Remove</button>
+            </div>
+          </div>`).join("")
+          : `<p class="muted">Tap the heart on any movie to keep it here.</p>`;
+      }
+
+      const drawer = $("savedDrawer");
+      const closeDrawer = () => drawer.classList.add("hidden");
+      $("savedBtn").addEventListener("click", () => { renderSaved(); drawer.classList.remove("hidden"); });
+      $("savedClose").addEventListener("click", closeDrawer);
+      drawer.addEventListener("click", e => {
+        if (e.target === drawer) return closeDrawer();
+        const { remove, similar } = e.target.dataset;
+        if (remove !== undefined) toggleSaved(saved[remove]);
+        if (similar !== undefined) {
+          const m = saved[similar];
+          closeDrawer();
+          loadSimilar(Number(m.id), m.title);
+        }
+      });
+      $("copyBtn").addEventListener("click", async () => {
+        if (!saved.length) return showToast("Your shortlist is empty");
+        try {
+          await navigator.clipboard.writeText(saved.map(m => `${m.title} (${m.year})`).join("\n"));
+          showToast("Shortlist copied");
+        } catch { showToast("Could not copy in this browser"); }
+      });
+
+      // 4. Search and sort the movies on the current page
+      function applyView() {
+        const q = $("searchBox").value.trim().toLowerCase();
+        const sort = $("sortBy").value;
+        const cards = [...resultsGrid.querySelectorAll(".movie-card")];
+        const ranked = cards.map((card, i) => ({ card, i, m: currentMovies[i] || {} }));
+        if (sort === "rating") ranked.sort((a, b) => (Number(b.m.imdb_rating) || 0) - (Number(a.m.imdb_rating) || 0));
+        if (sort === "newest") ranked.sort((a, b) => (Number(b.m.year) || 0) - (Number(a.m.year) || 0));
+        if (sort === "title") ranked.sort((a, b) => String(a.m.title).localeCompare(String(b.m.title)));
+        let shown = 0;
+        ranked.forEach(({ card, m }, position) => {
+          const match = `${m.title} ${m.genre} ${m.language} ${m.director || ""}`.toLowerCase().includes(q);
+          card.style.order = position;
+          card.classList.toggle("hidden", !match);
+          if (match) shown++;
+        });
+        $("noMatch").classList.toggle("hidden", !cards.length || shown > 0);
+      }
+      $("searchBox").addEventListener("input", applyView);
+      $("sortBy").addEventListener("change", applyView);
+
+      // add hearts every time your code redraws the results
+      new MutationObserver(() => {
+        resultsGrid.querySelectorAll(".movie-card").forEach((card, i) => {
+          if (card.querySelector(".heart")) return;
+          const heart = document.createElement("button");
+          heart.type = "button";
+          heart.className = "heart";
+          heart.addEventListener("click", e => { e.stopPropagation(); toggleSaved(currentMovies[i]); });
+          card.querySelector(".poster").appendChild(heart);
+        });
+        paintHearts();
+        applyView();
+      }).observe(resultsGrid, { childList: true });
+
+      // 5. Pick one for tonight (from what is visible)
+      $("tonightBtn").addEventListener("click", () => {
+        const visible = [...resultsGrid.querySelectorAll(".movie-card")]
+          .map((card, i) => ({ card, i }))
+          .filter(x => !x.card.classList.contains("hidden"));
+        if (!visible.length) return showToast("No movies to pick from yet");
+        openModalByIndex(visible[Math.floor(Math.random() * visible.length)].i);
+      });
+
+      // 6. Escape closes the popup and the shortlist
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") { forceCloseModal(); closeDrawer(); }
+      });
+
+      syncQuiz();
+      renderSaved();
+    })();
+  </script>
+</body>
+</html>

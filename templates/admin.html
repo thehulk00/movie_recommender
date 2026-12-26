@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Console · MovieRec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{--ink:#2f2a45;--muted:#726d88;--iris:#6757bd;--coral:#ee8d7d;--blush:#fde7e2;--sky:#e3f0fb;--mint:#e0f3ea;--butter:#fff1c9;--line:#ece6f0;--shadow:0 16px 40px rgba(103,87,160,.11)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;font-family:'Outfit',sans-serif;color:var(--ink);line-height:1.5;background:linear-gradient(165deg,#fdebe6 0,#fdf9f6 30%,#f3f1fd 68%,#e8f4fb 100%) fixed}
+    h1,h2,h3,.brand,.stat-card strong{font-family:'Fraunces',serif;line-height:1.2}
+    .hidden{display:none!important}a{text-decoration:none}
+    button,input,select{font-family:inherit}
+    button:focus-visible,a:focus-visible,th:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
+
+    .navbar{position:sticky;top:12px;z-index:20;margin-top:12px;padding-inline:16px}
+    .nav-inner{max-width:1220px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px 10px 14px;border-radius:999px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(103,87,160,.1)}
+    .brand{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700}
+    .reel-mark{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 .8rem 'Outfit';background:conic-gradient(#f5b4a8,#ffe29a,#aee0c9,#b9d6f5,#c6b6f2,#f5b4a8)}
+    .nav-actions,.tools,.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.82rem;font-weight:600;text-transform:capitalize;background:var(--sky)}
+    .badge.admin{background:var(--butter)}
+    .btn-ghost,.btn-primary,.btn-danger{border-radius:99px;font-weight:600;cursor:pointer;transition:transform .2s,background .2s}
+    .btn-ghost{padding:8px 16px;color:var(--ink);background:#fff;border:1px solid var(--line);font-size:.92rem}
+    .btn-ghost:hover{background:#f1eefc}
+    .btn-primary{padding:14px 22px;border:0;background:var(--iris);color:#fff;font-size:1rem;box-shadow:0 10px 22px rgba(103,87,189,.28)}
+    .btn-primary:hover{transform:translateY(-2px)}
+    .btn-danger{padding:5px 14px;border:1px solid #f4c3c3;background:#fff0ef;color:#a93d4b;font-size:.85rem}
+    .btn-danger:hover{background:#fddcda}
+
+    .container{max-width:1220px;margin:auto;padding:30px 20px 70px;display:flex;flex-direction:column;gap:22px}
+    .container>*{min-width:0}
+    .hero-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;padding:12px 6px}
+    .kicker{font:italic 600 1.05rem 'Fraunces',serif;color:var(--iris);margin-bottom:4px}
+    .hero-header h1{font-size:clamp(2.1rem,4.5vw,3.2rem);letter-spacing:-.02em}
+    .subtitle{color:var(--muted)}
+    #catalogCountPill{padding:9px 18px;border-radius:99px;background:#fff;font-weight:600;box-shadow:var(--shadow)}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .stat-card{padding:22px 24px;border-radius:26px;background:var(--blush)}
+    .stat-card:nth-child(2){background:var(--sky)}.stat-card:nth-child(3){background:var(--mint)}
+    .stat-label{display:block;color:var(--muted);margin-bottom:6px}
+    .stat-card strong{font-size:2.6rem}
+    .insights{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+    .panel{min-width:0;padding:26px;border-radius:28px;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+    .panel h2{font-size:1.5rem}
+    .bar{display:grid;grid-template-columns:90px 1fr 32px;align-items:center;gap:10px;margin:10px 0}
+    .bar i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,#c6b6f2,#f5b4a8)}
+    .bar b{text-align:right}
+    .top{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+
+    input,select{width:100%;padding:12px 15px;font-size:.95rem;color:var(--ink);background:#fbfaff;border:1px solid var(--line);border-radius:14px;outline:0;color-scheme:light}
+    input:focus,select:focus{border-color:var(--iris);box-shadow:0 0 0 4px rgba(103,87,189,.14)}
+    .filter-bar input,.filter-bar select,.tools input{width:auto;min-width:150px}
+    .filter-bar input,.tools input{min-width:220px}
+    .add-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px;align-items:start}
+    .movie-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .full-width{grid-column:1/-1}
+    .preview{min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;border-radius:120px 120px 22px 22px;background:linear-gradient(170deg,#e9e2fd,#fbd9d2 65%,#ffe9b5);overflow-wrap:anywhere}
+    .preview h3{font-size:1.35rem}.preview p{font-size:.88rem;color:#4f4868}
+    .warn{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--butter)}
+    .error-msg{margin-top:12px;padding:10px 14px;border-radius:14px;background:#fff0ef;color:#a93d4b}
+
+    .table-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:18px;background:#fff}
+    table{width:100%;border-collapse:collapse;font-size:.94rem}
+    th,td{padding:12px 15px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+    th{position:sticky;top:0;background:#f4f1fd;font-weight:600;color:#514a70}
+    th[data-sort]{cursor:pointer;user-select:none}
+    th[data-sort]::after{content:" ↕";opacity:.4}
+    th[aria-sort=ascending]::after{content:" ↑";opacity:1}th[aria-sort=descending]::after{content:" ↓";opacity:1}
+    tbody tr:hover{background:#fdf8f6}
+    .rating-pill{padding:3px 10px;border-radius:99px;background:var(--butter);font-weight:600}
+    .toast{position:fixed;right:22px;bottom:22px;z-index:50;padding:12px 22px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600}
+    @media(max-width:900px){.insights,.add-wrap,.stats-grid{grid-template-columns:1fr}.movie-form{grid-template-columns:1fr 1fr}.preview{min-height:240px}}
+    @media(max-width:560px){.navbar{position:static}.nav-inner{border-radius:24px}.movie-form{grid-template-columns:1fr}.panel{padding:18px}.filter-bar,.filter-bar input,.filter-bar select,.tools,.tools input{width:100%}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="cinema-bg"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="reel-mark">MR</span>
+        <span>MovieRec Studio</span>
+      </div>
+      <div class="nav-actions">
+        <span class="badge admin">Admin · {{ username }}</span>
+        <button id="refreshBtn" type="button" class="btn-ghost">↻ Refresh</button>
+        <a href="/logout" class="btn-ghost">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero-header">
+      <div>
+        <p class="kicker">Catalog &amp; Audience Control</p>
+        <h1>Studio Console</h1>
+        <p class="subtitle">Curate featured titles, monitor viewer ratings, and keep your recommendation wall fresh.</p>
+      </div>
+      <div class="pill" id="catalogCountPill">Loading catalog…</div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Movies</span>
+        <strong id="statMovies">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Registered Users</span>
+        <strong id="statUsers">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Ratings</span>
+        <strong id="statRatings">0</strong>
+      </div>
+    </section>
+
+    <div class="insights">
+      <section class="panel">
+        <div class="panel-head"><h2>Movies by Language</h2></div>
+        <div id="langBars"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Audience Favourites</h2></div>
+        <div id="topRated"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Add New Movie</h2>
+        <span class="subtitle">Published immediately to the recommendation wall</span>
+      </div>
+      <div class="add-wrap">
+      <div>
+      <form id="addMovieForm" class="movie-form">
+        <input id="mTitle" placeholder="Title (e.g., Dune: Part Two)" required />
+        <input id="mGenre" placeholder="Genre (e.g., Sci-Fi Adventure)" required />
+        <input id="mLanguage" placeholder="Language (e.g., English)" value="English" required />
+        <input id="mDirector" placeholder="Director (e.g., Denis Villeneuve)" required />
+        <input id="mYear" type="number" placeholder="Year (e.g., 2024)" required />
+        <input id="mImdb" type="number" step="0.1" min="0" max="10" placeholder="Rating (e.g., 8.5)" required />
+        <input id="mOverview" class="full-width" placeholder="Short synopsis / plot summary" required />
+        <button type="submit" class="btn-primary full-width">Publish to Catalog →</button>
+      </form>
+      <p id="dupWarn" class="warn hidden">A movie with this title is already in the catalog.</p>
+      <p id="formMsg" class="error-msg hidden"></p>
+      </div>
+      <aside class="preview" aria-label="Movie preview">
+        <p id="pMeta"></p>
+        <h3 id="pTitle"></h3>
+        <p id="pGenre"></p>
+        <p id="pOverview"></p>
+      </aside>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Movie Catalog</h2>
+        <div class="filter-bar">
+          <input id="searchInput" type="search" placeholder="Search title, genre, director…" />
+          <select id="langFilter">
+            <option value="All">All Languages</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Marathi">Marathi</option>
+            <option value="Korean">Korean</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+          </select>
+          <button id="exportBtn" type="button" class="btn-ghost">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id">ID</th><th data-sort="title">Title</th><th data-sort="genre">Genre</th><th data-sort="language">Language</th><th data-sort="year">Year</th><th data-sort="imdb_rating">Rating</th><th data-sort="user_avg_rating">Audience</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="moviesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Registered Viewers</h2>
+        <div class="tools"><input id="userSearch" type="search" placeholder="Search username" aria-label="Search viewers"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Username</th><th>Role</th><th>Ratings Given</th><th>Joined</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden">Updated</div>
+
+  <script>
+    const moviesTable = document.getElementById("moviesTable");
+    const usersTable = document.getElementById("usersTable");
+    const formMsg = document.getElementById("formMsg");
+    const searchInput = document.getElementById("searchInput");
+    const langFilter = document.getElementById("langFilter");
+    const catalogCountPill = document.getElementById("catalogCountPill");
+    const toast = document.getElementById("toast");
+
+    let allMovies = [];
+
+    function esc(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function renderMovies() {
+      const q = searchInput.value.trim().toLowerCase();
+      const lang = langFilter.value;
+
+      const filtered = allMovies.filter(m => {
+        const matchesLang = lang === "All" || (m.language || "").toLowerCase() === lang.toLowerCase();
+        const matchesText = !q || `${m.title} ${m.genre} ${m.director || ""} ${m.language}`.toLowerCase().includes(q);
+        return matchesLang && matchesText;
+      });
+
+      catalogCountPill.textContent = `${filtered.length} of ${allMovies.length} titles`;
+
+      if (!filtered.length) {
+        moviesTable.innerHTML = `<tr><td colspan="8" style="color:var(--muted);text-align:center;">No matching titles.</td></tr>`;
+        return;
+      }
+
+      moviesTable.innerHTML = filtered.map(m => `
+        <tr>
+          <td>#${esc(m.id)}</td>
+          <td><strong>${esc(m.title)}</strong></td>
+          <td>${esc(m.genre)}</td>
+          <td>${esc(m.language)}</td>
+          <td>${esc(m.year)}</td>
+          <td><span class="rating-pill">★ ${esc(m.imdb_rating)}</span></td>
+          <td>${m.user_avg_rating != null ? `${esc(m.user_avg_rating)}★` : "—"} (${esc(m.rating_count ?? 0)})</td>
+          <td><button class="btn-danger" type="button" onclick="removeMovie(${Number(m.id)})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadOverview() {
+      const res = await fetch("/api/admin/overview");
+      const data = await res.json();
+
+      allMovies = data.movies || [];
+      document.getElementById("statMovies").textContent = allMovies.length;
+      document.getElementById("statUsers").textContent = (data.users || []).length;
+      document.getElementById("statRatings").textContent = data.total_ratings ?? 0;
+
+      renderMovies();
+
+      usersTable.innerHTML = (data.users || []).map(u => `
+        <tr>
+          <td>#${esc(u.id)}</td>
+          <td><strong>${esc(u.username)}</strong></td>
+          <td><span class="badge ${esc(u.role)}">${esc(u.role)}</span></td>
+          <td>${esc(u.ratings_given)}</td>
+          <td>${esc(u.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function removeMovie(id) {
+      if (!confirm("Remove this movie from the catalog?")) return;
+      const res = await fetch(`/api/admin/movies/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        showToast("Movie removed");
+        await loadOverview();
+      }
+    }
+
+    document.getElementById("addMovieForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formMsg.classList.add("hidden");
+
+      const payload = {
+        title: document.getElementById("mTitle").value.trim(),
+        genre: document.getElementById("mGenre").value.trim(),
+        language: document.getElementById("mLanguage").value.trim(),
+        director: document.getElementById("mDirector").value.trim(),
+        year: Number(document.getElementById("mYear").value),
+        imdb_rating: Number(document.getElementById("mImdb").value),
+        overview: document.getElementById("mOverview").value.trim(),
+      };
+
+      const res = await fetch("/api/admin/movies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        formMsg.textContent = data.error || "Could not add movie.";
+        formMsg.classList.remove("hidden");
+        return;
+      }
+      e.target.reset();
+      document.getElementById("mLanguage").value = "English";
+      showToast("Movie published");
+      await loadOverview();
+    });
+
+    searchInput.addEventListener("input", renderMovies);
+    langFilter.addEventListener("change", renderMovies);
+
+    loadOverview();
+  </script>
+
+  <script>
+    // ---------- New features (runs after your code, no new API routes) ----------
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const byId = () => new Map(allMovies.map(m => [String(m.id), m]));
+      const movieRows = () => [...moviesTable.rows].filter(r => r.cells.length > 1);
+
+      // 1. Click a column heading to sort
+      const headers = [...document.querySelectorAll("th[data-sort]")];
+      let sortKey = "", direction = 1;
+      function sortRows() {
+        if (!sortKey) return;
+        const movies = byId();
+        const value = row => movies.get(row.cells[0].textContent.replace("#", "").trim())?.[sortKey] ?? "";
+        movieRows()
+          .sort((a, b) => direction * String(value(a)).localeCompare(String(value(b)), undefined, { numeric: true }))
+          .forEach(row => moviesTable.appendChild(row));
+      }
+      headers.forEach(th => {
+        th.tabIndex = 0;
+        const activate = () => {
+          direction = sortKey === th.dataset.sort ? -direction : 1;
+          sortKey = th.dataset.sort;
+          headers.forEach(h => h.removeAttribute("aria-sort"));
+          th.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+          renderMovies();
+        };
+        th.addEventListener("click", activate);
+        th.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+      });
+
+      // 2. Catalog insights
+      function renderInsights() {
+        const counts = {};
+        allMovies.forEach(m => { const l = m.language || "Unknown"; counts[l] = (counts[l] || 0) + 1; });
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const max = entries[0]?.[1] || 1;
+        $("langBars").innerHTML = entries.map(([lang, n]) =>
+          `<div class="bar"><span>${esc(lang)}</span><span><i style="width:${n / max * 100}%"></i></span><b>${n}</b></div>`
+        ).join("") || `<p class="subtitle">No movies yet.</p>`;
+
+        const top = allMovies
+          .filter(m => m.user_avg_rating != null && Number(m.rating_count) > 0)
+          .sort((a, b) => b.user_avg_rating - a.user_avg_rating || b.rating_count - a.rating_count)
+          .slice(0, 5);
+        $("topRated").innerHTML = top.map(m =>
+          `<div class="top"><span>${esc(m.title)}</span><b>${esc(m.user_avg_rating)}★ (${esc(m.rating_count)})</b></div>`
+        ).join("") || `<p class="subtitle">No viewer ratings yet.</p>`;
+      }
+
+      const movieWatcher = new MutationObserver(() => {
+        sortRows();
+        movieWatcher.takeRecords(); // ignore the row moves made by sorting
+        renderInsights();
+        updatePreview();
+      });
+      movieWatcher.observe(moviesTable, { childList: true });
+
+      // 3. Download the rows currently shown as CSV
+      $("exportBtn").addEventListener("click", () => {
+        const movies = byId();
+        const list = movieRows().map(r => movies.get(r.cells[0].textContent.replace("#", "").trim())).filter(Boolean);
+        if (!list.length) return showToast("Nothing to export");
+        const fields = ["id", "title", "genre", "language", "director", "year", "imdb_rating", "user_avg_rating", "rating_count"];
+        const cell = v => {
+          let text = String(v ?? "");
+          if (/^[=+\-@\t\r]/.test(text)) text = "'" + text; // stops spreadsheet formulas
+          return `"${text.replaceAll('"', '""')}"`;
+        };
+        const csv = [fields.join(","), ...list.map(m => fields.map(f => cell(m[f])).join(","))].join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "movierec-catalog.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+
+      // 4. Refresh without reloading the page
+      $("refreshBtn").addEventListener("click", async () => {
+        try { await loadOverview(); showToast("Data refreshed"); }
+        catch { showToast("Could not refresh"); }
+      });
+
+      // 5. Search viewers
+      function filterUsers() {
+        const q = $("userSearch").value.trim().toLowerCase();
+        [...usersTable.rows].forEach(r => r.classList.toggle("hidden", !r.cells[1].textContent.toLowerCase().includes(q)));
+      }
+      $("userSearch").addEventListener("input", filterUsers);
+      new MutationObserver(filterUsers).observe(usersTable, { childList: true });
+
+      // 6. Live preview and duplicate warning while adding a movie
+      const form = $("addMovieForm");
+      function updatePreview() {
+        const v = id => $(id).value.trim();
+        $("pTitle").textContent = v("mTitle") || "Your movie title";
+        $("pMeta").textContent = [v("mYear"), v("mLanguage"), v("mImdb") && `★ ${v("mImdb")}`].filter(Boolean).join(" · ");
+        $("pGenre").textContent = [v("mGenre"), v("mDirector")].filter(Boolean).join(" · ");
+        $("pOverview").textContent = v("mOverview") || "The synopsis appears here as you type.";
+        const title = v("mTitle").toLowerCase();
+        const twin = title && allMovies.some(m =>
+          String(m.title).trim().toLowerCase() === title && (!v("mYear") || String(m.year) === v("mYear")));
+        $("dupWarn").classList.toggle("hidden", !twin);
+      }
+      form.addEventListener("input", updatePreview);
+      form.addEventListener("reset", () => setTimeout(updatePreview));
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
